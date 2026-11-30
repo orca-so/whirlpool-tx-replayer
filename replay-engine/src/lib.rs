@@ -5,6 +5,7 @@ pub mod replay_engine;
 pub mod replay_environment;
 pub mod replay_instruction;
 pub mod account_data_store;
+pub mod block_time;
 
 mod replay_instructions;
 mod util;

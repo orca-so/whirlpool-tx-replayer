@@ -7,6 +7,7 @@ use replay_engine::{account_data_store::AccountDataStore, types::WritableAccount
 use replay_engine::decoded_instructions;
 use replay_engine::decoded_instructions::DecodedWhirlpoolInstruction;
 use replay_engine::replay_engine::ReplayEngine;
+use replay_engine::block_time::solana_mainnet_block_time_for_transaction_execution;
 
 pub use replay_engine::replay_instruction::ReplayInstructionResult;
 use replay_engine::types::ProgramData;
@@ -212,8 +213,15 @@ impl WhirlpoolReplayer {
                 break;
             }
 
+            // PoH/Alpenglow block time handling
+            let block_time_recorded_in_the_parent_block = self.replay_engine.get_slot().block_time;
+            let block_time_for_transaction_execution = solana_mainnet_block_time_for_transaction_execution(
+                slot.slot,
+                slot.block_time,
+                block_time_recorded_in_the_parent_block,
+            );
             self.replay_engine
-                .update_slot(slot.slot, slot.block_height, slot.block_time);
+                .update_slot(slot.slot, slot.block_height, block_time_for_transaction_execution);
 
             if let Some(callback) = slot_pre_callback.as_ref() {
                 callback(self.replay_engine.get_slot(), self.replay_engine.get_accounts());
@@ -255,6 +263,11 @@ impl WhirlpoolReplayer {
                 }
             }
 
+            // PoH/Alpenglow block time handling
+            let block_time_recorded_in_the_block = slot.block_time;
+            self.replay_engine
+                .update_slot(slot.slot, slot.block_height, block_time_recorded_in_the_block);
+
             if let Some(callback) = slot_post_callback.as_ref() {
                 callback(self.replay_engine.get_slot(), self.replay_engine.get_accounts());
             }
@@ -284,8 +297,15 @@ impl WhirlpoolReplayer {
                 break;
             }
 
+            // PoH/Alpenglow block time handling
+            let block_time_recorded_in_the_parent_block = self.replay_engine.get_slot().block_time;
+            let block_time_for_transaction_execution = solana_mainnet_block_time_for_transaction_execution(
+                slot.slot,
+                slot.block_time,
+                block_time_recorded_in_the_parent_block,
+            );
             self.replay_engine
-                .update_slot(slot.slot, slot.block_height, slot.block_time);
+                .update_slot(slot.slot, slot.block_height, block_time_for_transaction_execution);
 
             if let Some(callback) = slot_pre_callback.as_ref() {
                 let callback_guard = callback.lock().await;
@@ -330,6 +350,11 @@ impl WhirlpoolReplayer {
                     }
                 }
             }
+
+            // PoH/Alpenglow block time handling
+            let block_time_recorded_in_the_block = slot.block_time;
+            self.replay_engine
+                .update_slot(slot.slot, slot.block_height, block_time_recorded_in_the_block);
 
             if let Some(callback) = slot_post_callback.as_ref() {
                 let callback_guard = callback.lock().await;
