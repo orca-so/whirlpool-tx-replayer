@@ -1,7 +1,7 @@
 use std::{collections::HashMap, vec};
 use clap::Parser;
 
-use replay_engine::{decoded_instructions, replay_engine::ReplayEngine, types::{ProgramData, WritableAccountSnapshot}};
+use replay_engine::{decoded_instructions, replay_engine::ReplayEngine, types::{ProgramData, WritableAccountSnapshot}, block_time::solana_mainnet_block_time_for_transaction_execution};
 use whirlpool_replayer::{
     io, schema::{WhirlpoolTransaction}, serde::{self, AccountDataStoreConfig}, Slot,
 };
@@ -169,8 +169,15 @@ impl WhirlpoolReplayerStep {
             block_time: whirlpool_transaction.block_time,
         };
 
+        // PoH/Alpenglow block time handling
+        let block_time_recorded_in_the_parent_block = self.replay_engine.get_slot().block_time;
+        let block_time_for_transaction_execution = solana_mainnet_block_time_for_transaction_execution(
+            slot.slot,
+            slot.block_time,
+            block_time_recorded_in_the_parent_block,
+        );
         self.replay_engine
-            .update_slot(slot.slot, slot.block_height, slot.block_time);
+            .update_slot(slot.slot, slot.block_height, block_time_for_transaction_execution);
 
         let mut writable_account_snapshots: Vec<InstructionReplayResult> = vec![];
 
@@ -215,6 +222,11 @@ impl WhirlpoolReplayerStep {
             }
         }
 
+        // PoH/Alpenglow block time handling
+        let block_time_recorded_in_the_block = slot.block_time;
+        self.replay_engine
+            .update_slot(slot.slot, slot.block_height, block_time_recorded_in_the_block);
+        
         Some(writable_account_snapshots)
     }
 }
