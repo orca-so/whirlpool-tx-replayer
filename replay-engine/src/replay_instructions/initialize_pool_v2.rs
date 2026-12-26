@@ -34,8 +34,13 @@ pub fn replay(req: ReplayInstructionParams<decoded_instructions::DecodedInitiali
     6, // dummy
     None
   );
-  // token_badge_a (no need to set because token_mint_a has no extensions and freeze authority in replay)
-  // token_badge_b (no need to set because token_mint_b has no extensions and freeze authority in replay)
+  // token_badge_a
+  // The synthesized mint has no extensions or freeze authority, so the supported-mint check
+  // does not need the badge. initialize_pool_v2 still copies RequireNonTransferablePosition
+  // from the badge into the whirlpool, so the badge must be loaded when it exists.
+  replayer.set_whirlpool_account_if_exists(&ix.key_token_badge_a, accounts);
+  // token_badge_b
+  replayer.set_whirlpool_account_if_exists(&ix.key_token_badge_b, accounts);
   // funder
   replayer.set_funder_account(&ix.key_funder);
   // whirlpool

@@ -62,3 +62,7 @@ pub fn deserialize_lock_config(replay_engine: &ReplayEngine, pubkey: &str) -> wh
 pub fn deserialize_position(replay_engine: &ReplayEngine, pubkey: &str) -> whirlpool_base::state::Position {
     deserialize_whirlpool_account(replay_engine, pubkey)
 }
+
+pub fn deserialize_whirlpool(replay_engine: &ReplayEngine, pubkey: &str) -> whirlpool_base::state::Whirlpool {
+    deserialize_whirlpool_account(replay_engine, pubkey)
+}
