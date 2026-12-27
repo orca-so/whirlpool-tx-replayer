@@ -172,14 +172,27 @@ pub fn replay(req: ReplayInstructionParams<decoded_instructions::DecodedRepositi
     pubkey(&ix.key_whirlpool),
     vault_amount_b
   );
+  let mut writable_accounts = vec![
+    &ix.key_whirlpool,
+    &ix.key_position,
+  ];
   // existing_tick_array_lower
-  replayer.set_whirlpool_account_with_additional_lamports(&ix.key_existing_tick_array_lower, accounts); // add lamports to collect rent of 2 ticks
+  // Why: a position with liquidity 0 can be repositioned without initialized existing tick arrays.
+  // The program skips loading them in that case, so the client may pass uninitialized PDAs.
+  // e.g. https://solscan.io/tx/2JKzUnPy6Z7zDjwRJXgseJe1wpCkUzkh2g99Kovgft1avD3wDtFSgzQ8p4VHJC2yYV7zrWhyMpVyzf7XfFiMZbJ6
+  if replayer.set_whirlpool_account_if_exists_with_additional_lamports(&ix.key_existing_tick_array_lower, accounts) { // add lamports to collect rent of 2 ticks
+    writable_accounts.push(&ix.key_existing_tick_array_lower);
+  }
   // existing_tick_array_upper
-  replayer.set_whirlpool_account_with_additional_lamports(&ix.key_existing_tick_array_upper, accounts); // add lamports to collect rent of 2 ticks
+  if replayer.set_whirlpool_account_if_exists_with_additional_lamports(&ix.key_existing_tick_array_upper, accounts) { // add lamports to collect rent of 2 ticks
+    writable_accounts.push(&ix.key_existing_tick_array_upper);
+  }
   // new_tick_array_lower
   replayer.set_whirlpool_account_with_additional_lamports(&ix.key_new_tick_array_lower, accounts); // add lamports to collect rent of 2 ticks
+  writable_accounts.push(&ix.key_new_tick_array_lower);
   // new_tick_array_upper
   replayer.set_whirlpool_account_with_additional_lamports(&ix.key_new_tick_array_upper, accounts); // add lamports to collect rent of 2 ticks
+  writable_accounts.push(&ix.key_new_tick_array_upper);
   // system_program
 
   let method = match ix.data_method {
@@ -225,25 +238,17 @@ pub fn replay(req: ReplayInstructionParams<decoded_instructions::DecodedRepositi
     },
   );
 
-  let pre_snapshot = replayer.take_snapshot(&[
-    &ix.key_whirlpool,
-    &ix.key_position,
-    &ix.key_existing_tick_array_lower,
-    &ix.key_existing_tick_array_upper,
-    &ix.key_new_tick_array_lower,
-    &ix.key_new_tick_array_upper,
-  ]);
+  writable_accounts.dedup();
+
+  let pre_snapshot = replayer.take_snapshot(
+    &writable_accounts,
+  );
   
   let execution_result = replayer.execute_transaction(tx);
 
-  let post_snapshot = replayer.take_snapshot(&[
-    &ix.key_whirlpool,
-    &ix.key_position,
-    &ix.key_existing_tick_array_lower,
-    &ix.key_existing_tick_array_upper,
-    &ix.key_new_tick_array_lower,
-    &ix.key_new_tick_array_upper,
-  ]);
+  let post_snapshot = replayer.take_snapshot(
+    &writable_accounts,
+  );
 
   ReplayInstructionResult::new(execution_result, pre_snapshot, post_snapshot)
 }

@@ -521,6 +521,22 @@ impl ReplayEnvironment {
     return false;
   }
 
+  pub fn set_whirlpool_account_if_exists_with_additional_lamports(&mut self, pubkey: &String, accounts: &AccountDataStore) -> bool {
+    if let Some(data) = accounts.get(pubkey).unwrap() {
+      self.set_account_with_data_with_additional_lamports(
+        Pubkey::from_str(pubkey).unwrap(),
+        pubkeys::ORCA_WHIRLPOOL_PROGRAM_ID,
+        &data,
+        false,
+        1_000_000_000, // 1 SOL
+      );
+
+      return true;
+    }
+
+    return false;
+  }
+
   pub fn set_funder_account(
     &mut self,
     pubkey: &String,
