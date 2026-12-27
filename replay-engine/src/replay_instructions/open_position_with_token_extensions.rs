@@ -16,6 +16,12 @@ pub fn replay(req: ReplayInstructionParams<decoded_instructions::DecodedOpenPosi
   // position
   // position_mint
   // position_token_account
+  // Why: TokenExtensions position mint can be closed and opened again with the same mint.
+  // The ATA is not a Whirlpool account, so a leftover synthesized token account can remain
+  // in the Bank when the NFT moved and close used a different token account.
+  // This instruction expects the ATA to be uninitialized; otherwise ATA Create fails with IllegalOwner.
+  // e.g. https://solscan.io/tx/mL7VnxiJ5zn1L8fEV78ocqDB9bp824cjWnKVLBCN4fvDQx9ghWREXgKjpacZfARC4w2FHpzrGtymoR2x7cjHE1r
+  replayer.unset_account(pubkey(&ix.key_position_token_account));
   // whirlpool
   replayer.set_whirlpool_account(&ix.key_whirlpool, accounts);
   // token_2022_program

@@ -297,6 +297,19 @@ impl ReplayEnvironment {
         self
     }
 
+    pub fn unset_account(&mut self, pubkey: Pubkey) -> &mut Self {
+        self.set_account(
+            pubkey,
+            &Account {
+                lamports: 0,
+                data: vec![],
+                executable: false,
+                owner: system_program::id(),
+                rent_epoch: 0,
+            },
+        )
+    }
+
     pub fn set_account_with_data(
         &mut self,
         pubkey: Pubkey,
