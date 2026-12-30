@@ -133,6 +133,39 @@ curl -OL https://whirlpool-archive.pleiades.dev/alpha/2023/1130/whirlpool-state-
 curl -OL https://whirlpool-archive.pleiades.dev/alpha/2023/1130/whirlpool-transaction-20231130.jsonl.gz
 ```
 
+## Verification
+We have verified that the on-chain snapshots match the replay results at the following slots.
+
+- 486400298
+- 357695999
+- 350351999
+- 292895999
+- 269567999
+- 267839999
+- 236303999
+- 233279999
+- 226367999
+- 220751999
+- 216863999
+- 215567999
+- 215135999
+- 208655999
+- 202607999
+- 196991999
+- 191375999
+- 185759999
+- 179711999
+- 175391999
+- 169775999
+- 165023999
+- 164159999
+- 158543999
+- 152927999
+- 148605264
+- 144285804
+- 140264051
+- 139535179
+
 ## TODO
 ### Replace GZip by ZStandard
 - We can reduce >30% storage
